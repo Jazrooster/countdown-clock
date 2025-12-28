@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Countdown</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h1 { text-align: center; color: #333; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>New Countdown</h1>
+        <form id="createForm">
+            <label for="title">Event Title (e.g., Christmas)</label>
+            <input type="text" id="title" name="title" placeholder="Enter event name" required>
+            
+            <label for="date">Target Date & Time</label>
+            <input type="datetime-local" id="date" name="date" required>
+            
+            <button type="submit">Generate Clock</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('createForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const date = document.getElementById('date').value;
+            
+            if(!date) {
+                alert("Please select a date.");
+                return;
+            }
+
+            // Redirect to the countdown page with parameters
+            const params = new URLSearchParams({ title: title, date: date });
+            window.location.href = `/countdown?${params.toString()}`;
+        });
+    </script>
+</body>
+</html>

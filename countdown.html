@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} Countdown</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin: 0; }
+        h1 { font-size: 3rem; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .timer-container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .time-box { background: rgba(255, 255, 255, 0.2); padding: 20px; border-radius: 10px; text-align: center; min-width: 80px; backdrop-filter: blur(5px); }
+        .number { font-size: 2.5rem; font-weight: bold; display: block; }
+        .label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+        .share-btn { margin-top: 40px; padding: 10px 20px; background: white; color: #764ba2; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; transition: transform 0.2s; }
+        .share-btn:hover { transform: scale(1.05); }
+        #message { margin-top: 20px; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+
+    <h1 id="eventTitle">{{ title }}</h1>
+
+    <div id="countdown" class="timer-container">
+        <div class="time-box"><span class="number" id="months">0</span><span class="label">Months</span></div>
+        <div class="time-box"><span class="number" id="days">0</span><span class="label">Days</span></div>
+        <div class="time-box"><span class="number" id="hours">0</span><span class="label">Hours</span></div>
+        <div class="time-box"><span class="number" id="minutes">0</span><span class="label">Minutes</span></div>
+        <div class="time-box"><span class="number" id="seconds">0</span><span class="label">Seconds</span></div>
+    </div>
+
+    <div id="message"></div>
+
+    <button class="share-btn" onclick="shareLink()">🔗 Copy Link to Share</button>
+
+    <script>
+        const targetDateStr = "{{ target_date }}";
+        
+        function updateTimer() {
+            if (!targetDateStr) return;
+
+            const now = new Date();
+            const target = new Date(targetDateStr);
+            
+            if (now >= target) {
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('message').innerText = "The event has arrived!";
+                return;
+            }
+
+            // Calculate Months, Days, Hours, Minutes, Seconds
+            // Logic: Calculate full months, then remaining days, etc.
+            
+            let tempDate = new Date(now);
+            let months = 0;
+            
+            // Count full months
+            while (true) {
+                let nextMonth = new Date(tempDate);
+                nextMonth.setMonth(tempDate.getMonth() + 1);
+                if (nextMonth > target) break;
+                tempDate = nextMonth;
+                months++;
+            }
+
+            // Count full days from the last full month
+            let days = 0;
+            while (true) {
+                let nextDay = new Date(tempDate);
+                nextDay.setDate(tempDate.getDate() + 1);
+                if (nextDay > target) break;
+                tempDate = nextDay;
+                days++;
+            }
+
+            // Calculate remaining time in milliseconds for hours/min/sec
+            let diff = target - tempDate;
+            const hours = Math.floor((diff / (1000 * 60 * 60)));
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('months').innerText = months;
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = minutes;
+            document.getElementById('seconds').innerText = seconds;
+        }
+
+        function shareLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert("Link copied to clipboard! Send this to your friends.");
+            });
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer(); // Initial call
+    </script>
+</body>
+</html>
